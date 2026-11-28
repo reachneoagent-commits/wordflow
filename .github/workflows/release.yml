@@ -40,7 +40,9 @@ jobs:
           # The cargo target dir fills the runner disk; the binary is already in the app bundle.
           rm -rf target
           mkdir -p dist
-          hdiutil create -srcfolder Wordflow.app -ov -format UDZO "dist/wordflow-${VERSION}-macos-arm64.dmg"
+          # Size the image from the app (hdiutil can under-size it for a large binary).
+          SIZE_MB=$(( $(du -sm Wordflow.app | cut -f1) * 2 + 64 ))
+          hdiutil create -srcfolder Wordflow.app -size "${SIZE_MB}m" -ov -format UDZO "dist/wordflow-${VERSION}-macos-arm64.dmg"
 
       - name: Upload macOS asset
         uses: softprops/action-gh-release@v2
