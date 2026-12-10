@@ -359,7 +359,7 @@ index 90cdfb33..4793bfd9 100644
      let switch = autosave(app, ui);
      // Hidden (#1945): neither the buttons nor the … menu; the title centres as before.
      let toolbar = if app.ui.quick_access_toolbar { quick_access(app, ui) } else { None };
-@@ -240,45 +248,10 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
+@@ -240,45 +248,14 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
      out.response.rect
  }
  
@@ -405,6 +405,10 @@ index 90cdfb33..4793bfd9 100644
 -        }
 -    }
 +    let mut rects = vec![super::search::show(app, ui, step >= 1)];
++    if step >= 2 {
++        // The community button is gone, so the narrowest step gives up the account as well.
++        return super::union(rects);
++    }
      let initials: String = app.session.user_initials().chars().take(2).collect();
      let out = Avatar::new(app.session.author.clone())
          .initials(initials)

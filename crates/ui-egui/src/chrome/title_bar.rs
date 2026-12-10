@@ -270,6 +270,10 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
 /// way by `step` (#5886, as the old bar's fit): from 1 it shows its magnifier alone.
 fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
     let mut rects = vec![super::search::show(app, ui, step >= 1)];
+    if step >= 2 {
+        // The community button is gone, so the narrowest step gives up the account as well.
+        return super::union(rects);
+    }
     let initials: String = app.session.user_initials().chars().take(2).collect();
     let out = Avatar::new(app.session.author.clone())
         .initials(initials)

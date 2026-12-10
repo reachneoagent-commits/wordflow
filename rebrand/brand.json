@@ -200,6 +200,11 @@
       "why": "the community button option is removed by rebrand/patches/01"
     },
     {
+      "file": "crates/ui-egui/src/options/tests.rs",
+      "find": "AutoSave documents you have saved in WordCraft",
+      "replace": "AutoSave documents you have saved in Wordflow"
+    },
+    {
       "file": "crates/ui-egui/src/tests/chrome.rs",
       "find": "assert_eq!(a.window_title(), \"WordCraft\",",
       "replace": "assert_eq!(a.window_title(), \"Wordflow\","
