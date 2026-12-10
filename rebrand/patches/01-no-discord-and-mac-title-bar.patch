@@ -126,10 +126,10 @@ index f830a726..1ec52833 100644
      assert!((about.min.x - options.min.x).abs() < 1.0, "in the same column: {about:?} {options:?}");
  }
 diff --git a/crates/ui-egui/src/chrome/tests.rs b/crates/ui-egui/src/chrome/tests.rs
-index b6ea2e56..1cd2a395 100644
+index c59709588..44eee0a3b 100644
 --- a/crates/ui-egui/src/chrome/tests.rs
 +++ b/crates/ui-egui/src/chrome/tests.rs
-@@ -429,11 +429,10 @@ fn the_asian_box_names_the_face_cjk_text_gets_even_for_a_font_latin_text_uses()
+@@ -517,11 +517,10 @@ fn the_asian_box_names_the_face_cjk_text_gets_even_for_a_font_latin_text_uses()
      assert_eq!(a.east_asian_font_box_warning(gone, "JetBrains Mono"), want);
  }
  
@@ -142,7 +142,7 @@ index b6ea2e56..1cd2a395 100644
      a.run("ui.interfaceSize", json!({"percent": percent})).unwrap();
      a.run("review.trackChanges", json!({"value": true})).unwrap();
      a.run("select.all", json!({})).unwrap();
-@@ -844,197 +843,6 @@ fn ribbon_and_chrome_buttons_have_responsive_hover_lighting_and_contrast() {
+@@ -958,165 +957,6 @@ fn ribbon_and_chrome_buttons_have_responsive_hover_lighting_and_contrast() {
      }
  }
  
@@ -155,22 +155,6 @@ index b6ea2e56..1cd2a395 100644
 -
 -    fn to_color32(rgba: craft::theme::Rgba) -> egui::Color32 {
 -        egui::Color32::from(craft::theme::Srgba::from(rgba))
--    }
--
--    fn collect_shapes<'a>(shapes: &'a [egui::epaint::ClippedShape], out: &mut Vec<&'a egui::Shape>) {
--        for clipped in shapes {
--            fn walk<'a>(shape: &'a egui::Shape, out: &mut Vec<&'a egui::Shape>) {
--                match shape {
--                    egui::Shape::Vec(children) => {
--                        for child in children {
--                            walk(child, out);
--                        }
--                    }
--                    other => out.push(other),
--                }
--            }
--            walk(&clipped.shape, out);
--        }
 -    }
 -
 -    for theme in ["light", "dark"] {
@@ -269,22 +253,6 @@ index b6ea2e56..1cd2a395 100644
 -
 -    fn to_color32(rgba: craft::theme::Rgba) -> egui::Color32 {
 -        egui::Color32::from(craft::theme::Srgba::from(rgba))
--    }
--
--    fn collect_shapes<'a>(shapes: &'a [egui::epaint::ClippedShape], out: &mut Vec<&'a egui::Shape>) {
--        for clipped in shapes {
--            fn walk<'a>(shape: &'a egui::Shape, out: &mut Vec<&'a egui::Shape>) {
--                match shape {
--                    egui::Shape::Vec(children) => {
--                        for child in children {
--                            walk(child, out);
--                        }
--                    }
--                    other => out.push(other),
--                }
--            }
--            walk(&clipped.shape, out);
--        }
 -    }
 -
 -    for theme in ["light", "dark"] {
@@ -543,7 +511,7 @@ index d3c63757..f1053b04 100644
      ] {
          assert!(h.query_by_role_and_label(role, label).is_some(), "title bar missing {role:?} {label:?}");
 diff --git a/crates/ui-egui/src/tests/chrome.rs b/crates/ui-egui/src/tests/chrome.rs
-index ff32dd2b..1b84d232 100644
+index 2cf1aee0f..921594f09 100644
 --- a/crates/ui-egui/src/tests/chrome.rs
 +++ b/crates/ui-egui/src/tests/chrome.rs
 @@ -8,10 +8,6 @@ use craft::print::ui::Feedback;
@@ -557,10 +525,10 @@ index ff32dd2b..1b84d232 100644
  
  /// What a job of the test spooler does when it runs.
  #[derive(Clone)]
-@@ -280,25 +276,6 @@ fn focus_esc_collapses_the_selection_first_then_leaves() {
-     assert!(!h.state().session.view.focus_mode, "the second Escape leaves Focus");
+@@ -304,25 +300,6 @@ fn focus_screen_bar_offers_exit_focus_button() {
+     assert!(shows_tabs(&h), "normal chrome returns after exiting Focus");
  }
- 
+
 -/// The Options toggle hides the community pill in the title bar; the backstage menu's
 -/// Discord link hides with it — one setting, everywhere the link shows.
 -///

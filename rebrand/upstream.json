@@ -2,8 +2,8 @@
   "repo": "storytold/wordcraft",
   "follows": "branch",
   "branch": "main",
-  "commit": "5796c665b9fe9936c9decda2c7ff42930d24b6ad",
-  "date": "2026-11-28",
+  "commit": "bdc7fc614bc86e0a6967605851a62e9bcc60d1a6",
+  "date": "2026-12-10",
   "conflicts": "theirs",
   "runner": "macos-latest",
   "verify": "D=\"${RUNNER_TEMP:-/tmp}/craft-fonts\" && rm -rf \"$D\" && git clone -q --depth 1 https://github.com/storytold/craft-fonts \"$D\" && CRAFT_FONTS_DIR=\"$D\" cargo test --workspace --no-fail-fast"
