@@ -44,14 +44,12 @@ jobs:
           SIZE_MB=$(( $(du -sm Wordflow.app | cut -f1) * 2 + 64 ))
           hdiutil create -srcfolder Wordflow.app -size "${SIZE_MB}m" -ov -format UDZO "dist/wordflow-${VERSION}-macos-arm64.dmg"
 
-      - name: Upload macOS asset
-        uses: softprops/action-gh-release@v2
+      - name: Keep the download for publishing
+        uses: actions/upload-artifact@v4
         with:
-          files: dist/wordflow-${{ env.VERSION }}-macos-arm64.dmg
-          generate_release_notes: true
-          fail_on_unmatched_files: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: build-macos
+          path: dist/*
+          if-no-files-found: error
 
   build-windows:
     runs-on: windows-latest
@@ -75,35 +73,49 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path target/release/wordcraft.exe -DestinationPath "dist/wordflow-${{ env.VERSION }}-windows-x64-portable.zip"
 
-      - name: Upload Windows asset
-        uses: softprops/action-gh-release@v2
+      - name: Keep the download for publishing
+        uses: actions/upload-artifact@v4
         with:
-          files: dist/wordflow-${{ env.VERSION }}-windows-x64-portable.zip
-          generate_release_notes: true
-          fail_on_unmatched_files: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: build-windows
+          path: dist/*
+          if-no-files-found: error
 
-  checksums:
+  publish:
     needs: [build-macos, build-windows]
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
-      - name: Generate SHA256SUMS.txt from release assets
+      - name: Collect every platform's download
+        uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/release
+          merge-multiple: true
+
+      # Nothing is published until every platform has built.
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download "${{ github.ref_name }}" -R "$GITHUB_REPOSITORY" --dir dist --pattern "*"
-          cd dist
+          cd "$RUNNER_TEMP/release"
           sha256sum -- * > SHA256SUMS.txt
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" * --clobber -R "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" * --verify-tag --generate-notes --latest -R "$GITHUB_REPOSITORY"
+          fi
 
-      - name: Upload checksums
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/SHA256SUMS.txt
-          generate_release_notes: true
-          fail_on_unmatched_files: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Point the README downloads at it
+        run: |
+          OLD="$(grep -oE 'releases/download/v[^/]+' README.md | head -1 | sed 's|.*/||')"
+          [ -n "$OLD" ] || exit 0
+          sed -i "/releases\/download/ s/${OLD#v}/${GITHUB_REF_NAME#v}/g" README.md
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "README: point downloads at $GITHUB_REF_NAME"
+          git push origin HEAD:main
