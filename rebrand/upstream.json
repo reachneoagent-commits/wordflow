@@ -2,7 +2,7 @@
   "repo": "storytold/wordcraft",
   "follows": "branch",
   "branch": "main",
-  "commit": "5a7ef15b6dca25abd6208daccba55b1752807ff0",
+  "commit": "c837ec2b148c3b1e2eb5973b447c55fe288a89a6",
   "date": "2026-12-19",
   "conflicts": "theirs",
   "runner": "macos-latest",
