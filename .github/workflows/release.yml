@@ -63,7 +63,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build wordflow (release, Windows)
-        run: cargo build --release -p wordcraft
+        run: |
+          $env:FLOWAPPS_VERSION = $env:GITHUB_REF_NAME.TrimStart('v')
+          cargo build --release -p wordcraft
 
       - name: Extract version from tag
         run: echo "VERSION=$($env:GITHUB_REF_NAME.TrimStart('v'))" >> $env:GITHUB_ENV

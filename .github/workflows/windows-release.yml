@@ -28,7 +28,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Build wordflow (release, Windows x64)
-        run: cargo build --release -p wordcraft
+        run: |
+          $env:FLOWAPPS_VERSION = $env:TAG.TrimStart('v')
+          cargo build --release -p wordcraft
 
       - name: Package portable zip
         shell: pwsh

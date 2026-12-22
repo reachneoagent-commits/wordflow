@@ -275,6 +275,13 @@
       "file": "apps/wordcraft/src/main.rs",
       "find": "for label in [\"WordCraft\", \"Contributors\", \"Models\", \"Language data\"]",
       "replace": "for label in [\"Wordflow\", \"Contributors\", \"Models\", \"Language data\"]"
+    },
+    {
+      "file": "apps/wordcraft/build.rs",
+      "regex": true,
+      "find": "(?<!res\\.set\\(\"ProductVersion\", &version\\);\\n    \\}\\n)^    if let Err\\(e\\) = res\\.compile\\(\\) \\{",
+      "replace": "    // FlowApps releases are numbered apart from upstream; the Launcher checks this number.\n    if let Ok(version) = std::env::var(\"FLOWAPPS_VERSION\") {\n        res.set(\"ProductVersion\", &version);\n    }\n    if let Err(e) = res.compile() {",
+      "done": "FLOWAPPS_VERSION"
     }
   ],
   "prepend": [
