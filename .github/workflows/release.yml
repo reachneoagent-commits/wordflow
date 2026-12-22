@@ -71,7 +71,10 @@ jobs:
       - name: Create Windows portable zip
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path target/release/wordcraft.exe -DestinationPath "dist/wordflow-${{ env.VERSION }}-windows-x64-portable.zip"
+          # The launcher looks for wordflow.exe inside the zip.
+          New-Item -ItemType Directory -Force stage | Out-Null
+          Copy-Item target/release/wordcraft.exe stage/wordflow.exe
+          Compress-Archive -Path stage/wordflow.exe -DestinationPath "dist/wordflow-${{ env.VERSION }}-windows-x64-portable.zip"
 
       - name: Keep the download for publishing
         uses: actions/upload-artifact@v4

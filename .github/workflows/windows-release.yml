@@ -35,7 +35,10 @@ jobs:
         run: |
           $version = $env:TAG.TrimStart('v')
           New-Item -ItemType Directory -Force dist | Out-Null
-          Compress-Archive -Path target/release/wordcraft.exe -DestinationPath "dist/wordflow-$version-windows-x64-portable.zip" -Force
+          # The launcher looks for wordflow.exe inside the zip.
+          New-Item -ItemType Directory -Force stage | Out-Null
+          Copy-Item target/release/wordcraft.exe stage/wordflow.exe
+          Compress-Archive -Path stage/wordflow.exe -DestinationPath "dist/wordflow-$version-windows-x64-portable.zip" -Force
 
       - name: Attach to the release
         shell: bash
