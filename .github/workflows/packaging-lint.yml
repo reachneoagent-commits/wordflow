@@ -52,6 +52,8 @@ jobs:
 
   nightly-source-contract:
     name: Nightly source contracts (no build or signing)
+    # These check WordCraft's own signed nightlies, which Wordflow does not make.
+    if: github.repository == 'storytold/wordcraft'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
