@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: ${{ github.run_attempt > 1 && 'macos-15-intel' || 'macos-latest' }}  # a re-run avoids the busy Apple silicon pool
+    runs-on: ${{ contains('246', github.run_attempt) && 'macos-15-intel' || 'macos-latest' }}  # re-runs alternate between the two Mac pools: each can run dry
     strategy:
       fail-fast: false
     steps:
